@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - Junta de Planificación</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+           <img src="{{ url_for('static', filename='images/JP_V2.png') }}" alt="Junta de Planificación Logo" class="logo">
+            
+            <div class="title">
+                <h1>Sistema de Inventario de Activos</h1>
+                <p>Junta de Planificación - Gobierno de Puerto Rico</p>
+            </div>
+            
+            <img src="{{ url_for('static', filename='images/JPlogo.png') }}" alt="Gobierno de Puerto Rico Logo" class="logo-jp">
+
+            <svg width="340" height="100" style="position: absolute; right: 10px; top: 10px;">
+                <defs>
+                    <linearGradient id="prFlag" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#e74c3c"/>
+                        <stop offset="33%" style="stop-color:#3498db"/>
+                        <stop offset="66%" style="stop-color:#f39c12"/>
+                        <stop offset="100%" style="stop-color:#27ae60"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <form id="inventoryForm">
+                <!-- Información Básica del Activo -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">1</span>
+                        Información Básica del Activo
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="assetId">ID del Activo *</label>
+                            <input type="text" id="assetId" name="assetId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Descripción *</label>
+                            <input type="text" id="description" name="description" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="serialNumber">Número de Serie</label>
+                            <input type="text" id="serialNumber" name="serialNumber">
+                        </div>
+                        <div class="form-group">
+                            <label for="model">Modelo</label>
+                            <input type="text" id="model" name="model">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="notes">Notas</label>
+                            <textarea id="notes" name="notes" placeholder="Observaciones adicionales..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ubicación -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">2</span>
+                        Información de Ubicación
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="buildingId">ID del Edificio</label>
+                            <input type="text" id="buildingId" name="buildingId">
+                        </div>
+                        <div class="form-group">
+                            <label for="building">Edificio</label>
+                            <select id="building" name="building">
+                                <option value="">Seleccionar edificio...</option>
+                                <option value="edificio1">Edificio Principal</option>
+                                <option value="edificio2">Edificio Anexo</option>
+                                <option value="edificio3">Centro de Operaciones</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="roomId">ID de la Sala</label>
+                            <input type="text" id="roomId" name="roomId">
+                        </div>
+                        <div class="form-group">
+                            <label for="room">Sala/Oficina</label>
+                            <input type="text" id="room" name="room">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Fabricante/Proveedor -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">3</span>
+                        Fabricante y Proveedor
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="manufacturerId">ID del Fabricante</label>
+                            <input type="text" id="manufacturerId" name="manufacturerId">
+                        </div>
+                        <div class="form-group">
+                            <label for="manufacturer">Fabricante</label>
+                            <input type="text" id="manufacturer" name="manufacturer">
+                        </div>
+                        <div class="form-group">
+                            <label for="vendorId">ID del Proveedor</label>
+                            <input type="text" id="vendorId" name="vendorId">
+                        </div>
+                        <div class="form-group">
+                            <label for="vendor">Proveedor</label>
+                            <input type="text" id="vendor" name="vendor">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Departamento y Responsable -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">4</span>
+                        Departamento y Custodia
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="departmentId">ID del Departamento</label>
+                            <input type="text" id="departmentId" name="departmentId">
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Departamento</label>
+                            <select id="department" name="department">
+                                <option value="">Seleccionar departamento...</option>
+                                <option value="admin">Administración</option>
+                                <option value="it">Tecnología de Información</option>
+                                <option value="planif">Planificación</option>
+                                <option value="legal">Legal</option>
+                                <option value="rrhh">Recursos Humanos</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="custodianId">ID del Custodio</label>
+                            <input type="text" id="custodianId" name="custodianId">
+                        </div>
+                        <div class="form-group">
+                            <label for="custodian">Custodian</label>
+                            <input type="text" id="custodian" name="custodian">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado y Clasificación -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">5</span>
+                        Estado y Clasificación
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="statusId">ID del Estado</label>
+                            <input type="text" id="statusId" name="statusId">
+                        </div>
+                        <div class="form-group">
+                            <label for="status">Estado</label>
+                            <select id="status" name="status">
+                                <option value="">Seleccionar estado...</option>
+                                <option value="active">Activo</option>
+                                <option value="inactive">Inactivo</option>
+                                <option value="maintenance">Mantenimiento</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="assetTypeId">ID Tipo de Activo</label>
+                            <input type="text" id="assetTypeId" name="assetTypeId">
+                        </div>
+                        <div class="form-group">
+                            <label for="assetType">Tipo de Activo</label>
+                            <select id="assetType" name="assetType">
+                                <option value="">Seleccionar tipo...</option>
+                                <option value="computer">Computadora</option>
+                                <option value="printer">Impresora</option>
+                                <option value="furniture">Mobiliario</option>
+                                <option value="vehicle">Vehículo</option>
+                                <option value="equipment">Equipo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="classId">ID de Clase</label>
+                            <input type="text" id="classId" name="classId">
+                        </div>
+                        <div class="form-group">
+                            <label for="className">Nombre de Clase</label>
+                            <input type="text" id="className" name="className">
+                        </div>
+                        <div class="form-group">
+                            <label for="accountId">ID de Cuenta</label>
+                            <input type="text" id="accountId" name="accountId">
+                        </div>
+                        <div class="form-group">
+                            <label for="account">Cuenta</label>
+                            <input type="text" id="account" name="account">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información Financiera -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">6</span>
+                        Información Financiera
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="purchaseOrder">Orden de Compra</label>
+                            <input type="text" id="purchaseOrder" name="purchaseOrder">
+                        </div>
+                        <div class="form-group">
+                            <label for="acquisitionDate">Fecha de Adquisición</label>
+                            <input type="date" id="acquisitionDate" name="acquisitionDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="cost">Costo ($)</label>
+                            <input type="number" id="cost" name="cost" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="recoveryPeriod">Período de Recuperación (años)</label>
+                            <input type="number" id="recoveryPeriod" name="recoveryPeriod" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="scrapValue">Valor de Desecho ($)</label>
+                            <input type="number" id="scrapValue" name="scrapValue" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Garantía y Arrendamiento -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">7</span>
+                        Garantía y Arrendamiento
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="warrantyNumber">Número de Garantía</label>
+                            <input type="text" id="warrantyNumber" name="warrantyNumber">
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyStartDate">Fecha Inicio Garantía</label>
+                            <input type="date" id="warrantyStartDate" name="warrantyStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyEndDate">Fecha Fin Garantía</label>
+                            <input type="date" id="warrantyEndDate" name="warrantyEndDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="leaseNumber">Número de Arrendamiento</label>
+                            <input type="text" id="leaseNumber" name="leaseNumber">
+                        </div>
+                        <div class="form-group">
+                            <label for="leaseStartDate">Fecha Inicio Arrendamiento</label>
+                            <input type="date" id="leaseStartDate" name="leaseStartDate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información Técnica (IT) -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">8</span>
+                        Información Técnica
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="compName">Nombre del Equipo</label>
+                            <input type="text" id="compName" name="compName">
+                        </div>
+                        <div class="form-group">
+                            <label for="memory">Memoria (GB)</label>
+                            <input type="text" id="memory" name="memory">
+                        </div>
+                        <div class="form-group">
+                            <label for="os">Sistema Operativo</label>
+                            <input type="text" id="os" name="os">
+                        </div>
+                        <div class="form-group">
+                            <label for="processor">Procesador</label>
+                            <input type="text" id="processor" name="processor">
+                        </div>
+                        <div class="form-group">
+                            <label for="software">Software</label>
+                            <input type="text" id="software" name="software">
+                        </div>
+                        <div class="form-group">
+                            <label for="serviceTag">Service Tag</label>
+                            <input type="text" id="serviceTag" name="serviceTag">
+                        </div>
+                        <div class="form-group">
+                            <label for="ipAddress">Dirección IP</label>
+                            <input type="text" id="ipAddress" name="ipAddress" pattern="^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$">
+                        </div>
+                        <div class="form-group">
+                            <label for="macAddress">Dirección MAC</label>
+                            <input type="text" id="macAddress" name="macAddress">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="accessories">Accesorios</label>
+                            <textarea id="accessories" name="accessories" placeholder="Lista de accesorios incluidos..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="otherIT">Otra Información IT</label>
+                            <textarea id="otherIT" name="otherIT" placeholder="Información técnica adicional..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="eigendata">Eigendata</label>
+                            <textarea id="eigendata" name="eigendata" placeholder="Datos específicos del sistema..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventario y Control -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <span class="section-icon">9</span>
+                        Control de Inventario
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="addedOn">Fecha de Registro</label>
+                            <input type="datetime-local" id="addedOn" name="addedOn">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastUpdated">Última Actualización</label>
+                            <input type="datetime-local" id="lastUpdated" name="lastUpdated">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastInventoryId">ID Último Inventario</label>
+                            <input type="text" id="lastInventoryId" name="lastInventoryId">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastInventoryDate">Fecha Último Inventario</label>
+                            <input type="date" id="lastInventoryDate" name="lastInventoryDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="timeStamp">Timestamp</label>
+                            <input type="datetime-local" id="timeStamp" name="timeStamp">
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="found" name="found">
+                                <label for="found">Encontrado en inventario</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="notify" name="notify">
+                                <label for="notify">Habilitar notificaciones</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="inactive" name="inactive">
+                                <label for="inactive">Marcar como inactivo</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="margin-top: 20px;">
+                        <div class="form-group full-width">
+                            <label for="notifyMessage">Mensaje de Notificación</label>
+                            <textarea id="notifyMessage" name="notifyMessage" placeholder="Mensaje para notificaciones automáticas..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-container">
+                    <button type="button" class="btn btn-primary" onclick="location.href='{{ url_for('registros') }}';">Registros</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar Formulario</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAsDraft()">Guardar Borrador</button>
+                    <button type="submit" class="btn btn-success">Registrar Activo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <img src="{{ url_for('static', filename='images/GobiernoPR.png') }}" alt="Logo de Inventario JP" class="footer-logo">
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Inventario JP</h4>
+                <p>Sistema de gestión de inventario de la Junta de Planificación de Puerto Rico</p>
+            </div>
+            <div class="footer-section">
+                <h4>Información</h4>
+                <p>© 2025 Junta de Planificación</p>
+                <p>Gobierno de Puerto Rico</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <p>Para soporte técnico contacte al departamento de IT</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Desarrollado para la gestión eficiente de activos institucionales</p>
+        </div>
+    </footer>
+</body>
+</html>

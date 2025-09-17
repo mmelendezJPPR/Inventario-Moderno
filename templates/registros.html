@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros de Activos - Junta de Planificación</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='registros.css') }}">
+</head>
+<body>
+     <div class="header">
+        <div class="header-content">
+           <img src="{{ url_for('static', filename='images/JP_V2.png') }}" alt="Junta de Planificación Logo" class="logo">
+            
+            <div class="title">
+                <h1>Sistema de Inventario de Activos</h1>
+                <p>Junta de Planificación - Gobierno de Puerto Rico</p>
+            </div>
+            
+            <img src="{{ url_for('static', filename='images/JPlogo.png') }}" alt="Gobierno de Puerto Rico Logo" class="logo-jp">
+
+
+                    <linearGradient id="prFlag" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#e74c3c"/>
+                        <stop offset="33%" style="stop-color:#3498db"/>
+                        <stop offset="66%" style="stop-color:#f39c12"/>
+                        <stop offset="100%" style="stop-color:#27ae60"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="170" cy="50" r="15" fill="#f1c40f" stroke="#2c3e50" stroke-width="2"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="container">
+        <nav class="nav-buttons">
+            <a href="#" class="nav-button" onclick="window.history.back()">
+                <span class="icon">📝</span>
+                Nuevo Registro
+            </a>
+            <button class="nav-button active" onclick="showSection('records')">
+                <span class="icon">📋</span>
+                Ver Registros
+            </button>
+            <button class="nav-button" onclick="showSection('search')">
+                <span class="icon">🔍</span>
+                Búsqueda Avanzada
+            </button>
+            <button class="nav-button" onclick="showSection('reports')">
+                <span class="icon">📊</span>
+                Reportes
+            </button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Sección de Registros -->
+            <section id="records-section" class="content-section active">
+                <div class="section-header">
+                    <h2>Listado de Activos Registrados</h2>
+                    <div class="section-controls">
+                        <button class="btn btn-primary" onclick="exportRecords()">
+                            <span class="icon">📥</span>
+                            Exportar
+                        </button>
+                        <select class="filter-select" onchange="filterByDepartment(this.value)">
+                            <option value="">Todos los Departamentos</option>
+                            <option value="admin">Administración</option>
+                            <option value="it">Tecnología de Información</option>
+                            <option value="planif">Planificación</option>
+                            <option value="legal">Legal</option>
+                            <option value="rrhh">Recursos Humanos</option>
+                        </select>
+                        <select class="filter-select" onchange="filterByStatus(this.value)">
+                            <option value="">Todos los Estados</option>
+                            <option value="active">Activo</option>
+                            <option value="maintenance">En Mantenimiento</option>
+                            <option value="inactive">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="records-container">
+                    <div class="view-toggle">
+                        <button class="toggle-btn active" onclick="switchView('table')" data-view="table">
+                            <span class="icon">📋</span>
+                            Vista Tabla
+                        </button>
+                        <button class="toggle-btn" onclick="switchView('cards')" data-view="cards">
+                            <span class="icon">🗂️</span>
+                            Vista Tarjetas
+                        </button>
+                    </div>
+
+                    <!-- Vista de Tabla -->
+                    <div id="table-view" class="table-container">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Activo</th>
+                                    <th>Descripción</th>
+                                    <th>Categoría</th>
+                                    <th>Departamento</th>
+                                    <th>Estado</th>
+                                    <th>Valor</th>
+                                    <th>Fecha Adquisición</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-tbody">
+                                <!-- Los datos se cargarán dinámicamente desde la base de datos SQL -->
+                                <tr class="no-data">
+                                    <td colspan="8">
+                                        <div class="no-data-message">
+                                            <i class="icon">�</i>
+                                            <p>Conectando con la base de datos...</p>
+                                            <p><small>Los registros se cargarán automáticamente desde SQL Server</small></p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Vista de Tarjetas -->
+                    <div id="cards-view" class="cards-container" style="display: none;">
+                        <div class="cards-grid" id="records-cards">
+                            <!-- Las tarjetas se cargarán dinámicamente desde la base de datos SQL -->
+                            <div class="no-data-message">
+                                <i class="icon">🔗</i>
+                                <p>Conectando con la base de datos...</p>
+                                <p><small>Los registros se cargarán automáticamente desde SQL Server</small></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Paginación -->
+                    <div class="pagination">
+                        <button class="pagination-btn" onclick="changePage('prev')">&laquo; Anterior</button>
+                        <span class="pagination-info">Página 1 de 1</span>
+                        <button class="pagination-btn" onclick="changePage('next')">Siguiente &raquo;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de Búsqueda Avanzada -->
+            <section id="search-section" class="content-section">
+                <div class="section-header">
+                    <h2>Búsqueda Avanzada</h2>
+                </div>
+                <div class="search-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="search-id">ID del Activo</label>
+                            <input type="text" id="search-id" placeholder="Ejemplo: COMP-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="search-description">Descripción</label>
+                            <input type="text" id="search-description" placeholder="Buscar en descripción...">
+                        </div>
+                        <div class="form-group">
+                            <label for="search-category">Categoría</label>
+                            <select id="search-category">
+                                <option value="">Seleccionar categoría</option>
+                                <option value="computer">Equipos de Cómputo</option>
+                                <option value="furniture">Mobiliario</option>
+                                <option value="vehicle">Vehículos</option>
+                                <option value="equipment">Equipos de Oficina</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="search-date-from">Fecha Desde</label>
+                            <input type="date" id="search-date-from">
+                        </div>
+                        <div class="form-group">
+                            <label for="search-date-to">Fecha Hasta</label>
+                            <input type="date" id="search-date-to">
+                        </div>
+                        <div class="form-group">
+                            <label for="search-value-min">Valor Mínimo</label>
+                            <input type="number" id="search-value-min" placeholder="$0.00">
+                        </div>
+                    </div>
+                    <div class="search-actions">
+                        <button class="btn btn-primary" onclick="performAdvancedSearch()">
+                            <span class="icon">🔍</span>
+                            Buscar
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearSearchForm()">
+                            <span class="icon">🗑️</span>
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+                <div id="search-results" class="search-results"></div>
+            </section>
+
+            <!-- Sección de Reportes -->
+            <section id="reports-section" class="content-section">
+                <div class="section-header">
+                    <h2>Reportes y Estadísticas</h2>
+                </div>
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Resumen por Departamento</h3>
+                        <div class="stats-summary">
+                            <div class="stat-item">
+                                <span class="stat-label">Tecnología:</span>
+                                <span class="stat-value">0 activos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Administración:</span>
+                                <span class="stat-value">0 activos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Operaciones:</span>
+                                <span class="stat-value">0 activos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Finanzas:</span>
+                                <span class="stat-value">0 activos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Recursos Humanos:</span>
+                                <span class="stat-value">0 activos</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="generateDepartmentReport()">Generar Reporte</button>
+                    </div>
+                    <div class="report-card">
+                        <h3>Estado de Activos</h3>
+                        <div class="stats-summary">
+                            <div class="stat-item">
+                                <span class="stat-label">Activos:</span>
+                                <span class="stat-value">0 equipos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">En Mantenimiento:</span>
+                                <span class="stat-value">0 equipos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Fuera de Servicio:</span>
+                                <span class="stat-value">0 equipos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Dados de Baja:</span>
+                                <span class="stat-value">0 equipos</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="generateStatusReport()">Generar Reporte</button>
+                    </div>
+                    <div class="report-card">
+                        <h3>Valor Total por Categoría</h3>
+                        <div class="stats-summary" id="categoryStats">
+                            <div class="stat-item">
+                                <span class="stat-label">Equipos de Cómputo:</span>
+                                <span class="stat-value">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Mobiliario:</span>
+                                <span class="stat-value">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Vehículos:</span>
+                                <span class="stat-value">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Equipos de Oficina:</span>
+                                <span class="stat-value">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label"><strong>TOTAL GENERAL:</strong></span>
+                                <span class="stat-value"><strong>$0.00</strong></span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="generateValueReport()">Reporte Detallado</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal para Ver Detalles -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalles del Activo</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- El contenido se cargará dinámicamente desde la base de datos -->
+                <div class="no-data-message">
+                    <i class="icon">ℹ️</i>
+                    <p>Seleccione un registro para ver los detalles</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cerrar</button>
+                <button class="btn btn-primary" onclick="editRecord()">Editar</button>
+            </div>
+        </div>
+    </div>
+
+    <img src="{{ url_for('static', filename='images/GobiernoPR.png') }}" alt="Logo de Inventario JP" class="footer-logo">
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Inventario JP</h4>
+                <p>Sistema de gestión de inventario de la Junta de Planificación de Puerto Rico</p>
+            </div>
+            <div class="footer-section">
+                <h4>Información</h4>
+                <p>© 2025 Junta de Planificación</p>
+                <p>Gobierno de Puerto Rico</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <p>Para soporte técnico contacte al departamento de IT</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Desarrollado para la gestión eficiente de activos institucionales</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='registros.js') }}"></script>
+</body>
+</html>
