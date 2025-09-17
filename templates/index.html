@@ -382,7 +382,7 @@
                 </div>
 
                 <div class="button-container">
-                    <button type="button" class="btn btn-primary" onclick="location.href='{{ url_for('registros') }}';">Registros</button>
+                    <button type="button" class="btn btn-primary" onclick="navigateToRegistros()">Registros</button>
                     <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar Formulario</button>
                     <button type="button" class="btn btn-primary" onclick="saveAsDraft()">Guardar Borrador</button>
                     <button type="submit" class="btn btn-success">Registrar Activo</button>
@@ -414,5 +414,11 @@
             <p>Desarrollado para la gestión eficiente de activos institucionales</p>
         </div>
     </footer>
+
+    <script>
+        function navigateToRegistros() {
+            window.location.href = "{{ url_for('registros') }}";
+        }
+    </script>
 </body>
 </html>
